@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Station 7 — Sexualität und Selbstbestimmung</title>
+  <style>
+    :root{ --bg:#0e1117; --card:#12161f; --text:#e6edf3; --muted:#9aa7b2; --chip:#202634; --accent:#1f6f3d; --accent-press:#185833; --shadow:rgba(0,0,0,.35); }
+    html,body{height:100%}
+    body{margin:0; font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:var(--text); background:var(--bg)}
+    .container{max-width:920px; margin:0 auto; padding:16px}
+    header{position:sticky; top:0; z-index:5; backdrop-filter:saturate(140%) blur(8px); background: color-mix(in srgb, var(--bg) 80%, transparent); border-bottom:1px solid rgba(255,255,255,.06)}
+    .hero{position:relative; background:linear-gradient(180deg, color-mix(in srgb, var(--card) 90%, transparent) 0%, transparent 100%); border-radius:20px; padding:22px 20px 18px; box-shadow:0 10px 30px var(--shadow) inset}
+    .lang{position:absolute; right:12px; top:12px}
+    .lang button{appearance:none; -webkit-tap-highlight-color:transparent; cursor:pointer; border:1px solid rgba(255,255,255,.08); background:var(--chip); color:#fff; padding:10px 14px; border-radius:999px; font-weight:800; letter-spacing:.5px; box-shadow:0 8px 18px rgba(0,0,0,.25); transition:transform .08s ease, box-shadow .2s ease}
+    .lang button:active{transform:translateY(1px) scale(.98); box-shadow:0 4px 10px rgba(0,0,0,.35)}
+    h1{margin:0; font-weight:900; letter-spacing:.2px; font-size:clamp(22px,4.2vw,34px)}
+    .subtitle{margin-top:6px; color:var(--muted); font-weight:700; font-size:clamp(14px,2.3vw,18px)}
+
+    /* Player */
+    .player{margin:16px 0 6px; background:var(--card); border:1px solid rgba(255,255,255,.06); border-radius:16px; padding:14px; box-shadow:0 8px 24px rgba(0,0,0,.25)}
+    .row{display:flex; align-items:center; gap:12px}
+    .play{appearance:none; border:none; border-radius:999px; width:44px; height:44px; background:var(--accent); color:#fff; font-weight:900; font-size:16px; cursor:pointer; display:grid; place-items:center; box-shadow:0 10px 26px rgba(31,111,61,.35)}
+    .play:active{background:var(--accent-press)}
+    .times{min-width:78px; text-align:right; font-variant-numeric:tabular-nums; color:var(--muted)}
+    .range{flex:1}
+    input[type=range]{width:100%}
+
+    main .text{margin-top:8px; font-size:18px}
+    main .text p{margin:0 0 14px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="hero">
+        <div class="lang"><button id="langBtn" aria-label="Sprache umschalten">EN</button></div>
+        <h1 id="title">Sexualität und Selbstbestimmung</h1>
+        <div class="subtitle" id="subtitle">Station 7</div>
+        <div class="player" aria-label="Audio-Player">
+          <div class="row">
+            <button class="play" id="playBtn" aria-label="Abspielen/Pause">▶</button>
+            <div class="range"><input id="seek" type="range" min="0" max="100" value="0" step="1" aria-label="Positionsregler"></div>
+            <div class="times"><span id="cur">0:00</span> / <span id="dur">0:00</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="text" id="body"></article>
+  </main>
+
+  <audio id="audio" preload="none"></audio>
+
+  <script>
+    /* === Общая база аудио (единый банк файлов) === */
+    const AUDIO_BASE = 'https://ausstellungmw.github.io/Frauen-im-geteilten-Deutschland/assets/audio/';
+    const getAudioUrl = (lang, num) => `${AUDIO_BASE}${lang}/${num}.mp3`;
+
+    const i18n = {
+      de: {
+        title: 'Sexualität und Selbstbestimmung',
+        subtitle: 'Station 7',
+        body: `In den 1960er- und 1970er-Jahren erlebte der Westen eine sexuelle Revolution.
+Freie Liebe, das Aufbegehren gegen traditionelle Geschlechterrollen und eine offene Auseinandersetzung mit Sexualität provozierten eine Gesellschaft, in der überkommene Frauenbilder fortbestanden.
+
+In der DDR verlief die Entwicklung stiller, aber ebenso radikal. Erwerbstätigkeit brachte den Frauen Selbstbewusstsein und mehr Selbstbestimmung. Das Gesetz zur Schwangerschaftsunterbrechung von 1972 und der breite Zugang zur „Kinderwunschpille“ gaben DDR-Frauen eine bis dahin unbekannte Kontrolle über ihren Körper und ihre Lebensplanung.
+
+Während der Westen den Bruch mit dem Althergebrachten provokant zelebrierte, wurde die neue Rolle der DDR-Frau selbstverständlich in den Alltag integriert.
+
+1975 markierte das erste Internationale Jahr der Frau, dass Gleichberechtigung auch von den Vereinten Nationen als notwendig erkannt wurde. Doch in Bonn kam die Umsetzung nur schleppend voran. Nachdem Brüssel mahnte, verabschiedete der Bundestag erst 1980 ein Gesetz zur Gleichbehandlung am Arbeitsplatz.`,
+        codeOpp: 'EN',
+        audioNum: 7,
+        ariaPlay:'Abspielen', ariaPause:'Pause'
+      },
+      en: {
+        title: 'Sexuality and Self-Determination',
+        subtitle: 'Station 7',
+        body: `In the 1960s and 1970s, the West experienced a sexual revolution. Free love, rebellion against traditional gender roles, and open debate about sexuality confronted a society in which traditional images of women still persisted.
+
+In the GDR, the development was quieter but equally radical. Employment gave women self-confidence and greater self-determination. The 1972 Abortion Law and broad access to the “child-planning pill” gave GDR women previously unimaginable control over their bodies and life choices.
+
+While the West provocatively celebrated the break with tradition, the new role of women in the GDR was naturally integrated into everyday life.
+
+The first International Women’s Year in 1975 marked the United Nations’ recognition that equality was a global necessity. Yet implementation in Bonn progressed only sluggishly. After Brussels issued a warning, the West German Bundestag finally passed a law on equal treatment in the workplace in 1980.`,
+        codeOpp: 'DE',
+        audioNum: 7,
+        ariaPlay:'Play', ariaPause:'Pause'
+      }
+    };
+
+    const langKey='station7_lang';
+    let lang = localStorage.getItem(langKey) || 'de';
+
+    const titleEl = document.getElementById('title');
+    const subtitleEl = document.getElementById('subtitle');
+    const bodyEl = document.getElementById('body');
+    const langBtn = document.getElementById('langBtn');
+
+    // Абзацы: двойные переносы = новый абзац; одиночные переносы -> пробел
+    function setBodyText(text){
+      bodyEl.innerHTML = '';
+      text.trim().split(/\n\s*\n/).forEach(p=>{
+        const normalized = p.replace(/\s*\n\s*/g, ' ').trim();
+        const el = document.createElement('p');
+        el.textContent = normalized;
+        bodyEl.appendChild(el);
+      });
+    }
+
+    // Аудио
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const seek = document.getElementById('seek');
+    const cur = document.getElementById('cur');
+    const dur = document.getElementById('dur');
+
+    function toTime(s){ s = Math.max(0, s|0); const m=(s/60)|0, r=(s%60)|0; return `${m}:${r.toString().padStart(2,'0')}` }
+
+    function loadAudio(){
+      const t = i18n[lang];
+      const folder = (lang==='de') ? 'de' : 'en';
+      audio.src = getAudioUrl(folder, t.audioNum); // .../assets/audio/de/7.mp3
+      audio.load();
+      seek.value = 0; seek.max = 100; cur.textContent='0:00'; dur.textContent='0:00';
+      playBtn.textContent='▶'; playBtn.setAttribute('aria-label', t.ariaPlay);
+    }
+
+    function applyLang(){
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      titleEl.textContent = t.title;
+      subtitleEl.textContent = t.subtitle;
+      setBodyText(t.body);
+      // показываем на кнопке ПРОТИВОПОЛОЖНЫЙ язык
+      langBtn.textContent = (lang === 'de') ? 'EN' : 'DE';
+      loadAudio();
+    }
+
+    // Тоггл языка
+    langBtn.addEventListener('click', ()=>{
+      lang = (lang==='de') ? 'en' : 'de';
+      localStorage.setItem(langKey, lang);
+      applyLang();
+    });
+
+    // Плейер
+    playBtn.addEventListener('click', ()=>{ if(audio.paused){ audio.play().catch(()=>{}); } else { audio.pause(); } });
+    audio.addEventListener('play', ()=>{ playBtn.textContent='❚❚'; playBtn.setAttribute('aria-label', i18n[lang].ariaPause); });
+    audio.addEventListener('pause', ()=>{ playBtn.textContent='▶'; playBtn.setAttribute('aria-label', i18n[lang].ariaPlay); });
+    audio.addEventListener('loadedmetadata', ()=>{ dur.textContent = toTime(audio.duration||0); });
+    audio.addEventListener('timeupdate', ()=>{ if(audio.duration){ seek.max = Math.floor(audio.duration); seek.value = Math.floor(audio.currentTime); cur.textContent = toTime(audio.currentTime); } });
+    seek.addEventListener('input', ()=>{ if(audio.duration){ audio.currentTime = +seek.value; }});
+
+    applyLang();
+  </script>
+</body>
+</html>
